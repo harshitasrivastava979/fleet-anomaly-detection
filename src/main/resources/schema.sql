@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS anomaly_summary (
+    id              BIGSERIAL PRIMARY KEY,
+    detection_date  DATE        NOT NULL,
+    vehicle         INTEGER     NOT NULL,
+    engine_hours    NUMERIC,
+    fuel_used_ml    NUMERIC,
+    distance_m      NUMERIC,
+    duration_hrs    NUMERIC,
+    pfc             NUMERIC,
+    fuel_per_km     NUMERIC,
+    dist_per_eh     NUMERIC,
+    segments        INTEGER,
+    anomaly_type    VARCHAR(40) NOT NULL,
+    anomaly_reason  TEXT,
+    pfc_z           NUMERIC,
+    eh_z            NUMERIC,
+    fuel_per_km_z   NUMERIC,
+    fuel_total_z    NUMERIC,
+    created_at      TIMESTAMP   DEFAULT now(),
+    CONSTRAINT uq_anomaly UNIQUE (detection_date, vehicle, anomaly_type)
+);

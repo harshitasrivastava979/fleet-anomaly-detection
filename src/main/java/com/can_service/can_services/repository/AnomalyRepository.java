@@ -1,6 +1,8 @@
 package com.can_service.can_services.repository;
 
 import com.can_service.can_services.entity.Anomaly;
+import com.can_service.can_services.exception.AnomalySaveException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -40,36 +42,33 @@ public class AnomalyRepository {
         """;
 
     public int saveAll(List<Anomaly> anomalies) {
-
-        jdbc.batchUpdate(INSERT, anomalies, anomalies.size(), (ps, a) -> {
-
-            ps.setString(1, a.getDate());
-            ps.setInt(2, a.getVehicle());
-            ps.setDouble(3, a.getEngineHours());
-            ps.setDouble(4, a.getFuelUsedMl());
-            ps.setDouble(5, a.getDistanceM());
-            ps.setDouble(6, a.getDurationHrs());
-
-            setDouble(ps, 7, a.getPfc());
-            setDouble(ps, 8, a.getFuelPerKm());
-            setDouble(ps, 9, a.getDistPerEh());
-
-            ps.setInt(10, a.getSegments());
-            ps.setString(11, a.getAnomalyType());
-            ps.setString(12, a.getAnomalyReason());
-
-            setDouble(ps, 13, a.getPfcZ());
-            setDouble(ps, 14, a.getEhZ());
-            setDouble(ps, 15, a.getFuelPerKmZ());
-            setDouble(ps, 16, a.getFuelTotalZ());
-        });
-
-        return anomalies.size();
+        try {
+            jdbc.batchUpdate(INSERT, anomalies, anomalies.size(), (ps, a) -> {
+                ps.setString(1, a.getDate());
+                ps.setInt(2, a.getVehicle());
+                ps.setDouble(3, a.getEngineHours());
+                ps.setDouble(4, a.getFuelUsedMl());
+                ps.setDouble(5, a.getDistanceM());
+                ps.setDouble(6, a.getDurationHrs());
+                setDouble(ps, 7, a.getPfc());
+                setDouble(ps, 8, a.getFuelPerKm());
+                setDouble(ps, 9, a.getDistPerEh());
+                ps.setInt(10, a.getSegments());
+                ps.setString(11, a.getAnomalyType());
+                ps.setString(12, a.getAnomalyReason());
+                setDouble(ps, 13, a.getPfcZ());
+                setDouble(ps, 14, a.getEhZ());
+                setDouble(ps, 15, a.getFuelPerKmZ());
+                setDouble(ps, 16, a.getFuelTotalZ());
+            });
+            return anomalies.size();
+        } catch (DataAccessException e) {
+            throw new AnomalySaveException("Failed to save anomalies", e);
+        }
     }
 
     private void setDouble(java.sql.PreparedStatement ps, int index, Double value)
             throws java.sql.SQLException {
-
         if (value == null) {
             ps.setNull(index, Types.DOUBLE);
         } else {
